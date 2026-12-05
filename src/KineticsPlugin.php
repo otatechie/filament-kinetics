@@ -18,6 +18,7 @@ use Filament\Support\Enums\Width;
 use Filament\Tables\Contracts\HasTable;
 use Filament\Tables\Table;
 use Filament\View\PanelsRenderHook;
+use Illuminate\Support\Facades\Vite;
 use Illuminate\Support\HtmlString;
 use LogicException;
 use Otatechie\Kinetics\Appearance\AppearanceSettings;
@@ -301,7 +302,13 @@ class KineticsPlugin implements Plugin
             return false;
         }
 
-        return $this->authorizeAppearance === null || (bool) ($this->authorizeAppearance)(Filament::auth()->user());
+        $user = Filament::auth()->user();
+
+        if ($user === null) {
+            return false;
+        }
+
+        return $this->authorizeAppearance === null || (bool) ($this->authorizeAppearance)($user);
     }
 
     public function getAppearanceNavigationGroup(): string|UnitEnum|null
@@ -346,75 +353,79 @@ class KineticsPlugin implements Plugin
             ])
             // kinetics.css sets this variable: empty means the imports are
             // missing, "wrong" means layers.css isn't first.
-            ->renderHook(PanelsRenderHook::SCRIPTS_AFTER, fn (): HtmlString => new HtmlString(<<<'HTML'
-                <script>
-                    (() => {
-                        const order = getComputedStyle(document.body).getPropertyValue('--kinetics-layer-order').trim()
+            ->renderHook(PanelsRenderHook::SCRIPTS_AFTER, fn (): HtmlString => self::scriptTag(<<<'JS'
+                (() => {
+                    const order = getComputedStyle(document.body).getPropertyValue('--kinetics-layer-order').trim()
 
-                        if (order === 'wrong') {
-                            console.warn("Kinetics: layers.css must be imported before Filament's theme in your theme.css: https://github.com/otatechie/filament-kinetics/blob/main/docs/troubleshooting.md")
-                        } else if (order !== 'ok') {
-                            console.warn('Kinetics: the theme CSS is missing. Add the Kinetics imports to your theme.css: https://github.com/otatechie/filament-kinetics/blob/main/docs/troubleshooting.md')
-                        }
-                    })()
-                </script>
-                HTML))
+                    if (order === 'wrong') {
+                        console.warn("Kinetics: layers.css must be imported before Filament's theme in your theme.css: https://github.com/otatechie/filament-kinetics/blob/main/docs/troubleshooting.md")
+                    } else if (order !== 'ok') {
+                        console.warn('Kinetics: the theme CSS is missing. Add the Kinetics imports to your theme.css: https://github.com/otatechie/filament-kinetics/blob/main/docs/troubleshooting.md')
+                    }
+                })()
+                JS))
             // Toasts in the bottom corner stack into a deck, newest in front,
             // and spread out on hover. CSS can't read their heights, so this
             // measures them and sets the variables kinetics.css stacks with.
-            ->renderHook(PanelsRenderHook::SCRIPTS_AFTER, fn (): HtmlString => new HtmlString(<<<'HTML'
-                <script>
-                    (() => {
-                        const peek = 10
+            ->renderHook(PanelsRenderHook::SCRIPTS_AFTER, fn (): HtmlString => self::scriptTag(<<<'JS'
+                (() => {
+                    const peek = 10
 
-                        const stack = (deck) => {
-                            const toasts = [...deck.children].filter((toast) => toast.classList.contains('fi-no-notification') && getComputedStyle(toast).display !== 'none')
-                            const front = toasts.at(-1)
+                    const stack = (deck) => {
+                        const toasts = [...deck.children].filter((toast) => toast.classList.contains('fi-no-notification') && getComputedStyle(toast).display !== 'none')
+                        const front = toasts.at(-1)
 
-                            deck.toggleAttribute('data-kinetics-stacked', toasts.length > 1)
+                        deck.toggleAttribute('data-kinetics-stacked', toasts.length > 1)
 
-                            if (! front) {
-                                return
-                            }
-
-                            deck.style.setProperty('--kinetics-toast-front-height', `${front.offsetHeight}px`)
-
-                            toasts.forEach((toast, index) => {
-                                const depth = toasts.length - 1 - index
-
-                                toast.style.setProperty('--kinetics-toast-depth', depth)
-                                toast.style.setProperty('--kinetics-toast-shift', `${front.offsetTop - toast.offsetTop - depth * peek}px`)
-                                toast.toggleAttribute('data-kinetics-toast-front', depth === 0)
-                                toast.toggleAttribute('data-kinetics-toast-buried', depth > 2)
-                            })
+                        if (! front) {
+                            return
                         }
 
-                        const watch = () => {
-                            const deck = document.querySelector('.fi-no.fi-vertical-align-end')
+                        deck.style.setProperty('--kinetics-toast-front-height', `${front.offsetHeight}px`)
 
-                            if (! deck || deck.kineticsObserver) {
-                                return
-                            }
+                        toasts.forEach((toast, index) => {
+                            const depth = toasts.length - 1 - index
 
-                            deck.kineticsObserver = new MutationObserver(() => requestAnimationFrame(() => stack(deck)))
-                            // Toasts are added hidden and shown by a class change, so
-                            // watch classes as well as additions and removals.
-                            deck.kineticsObserver.observe(deck, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] })
-                            stack(deck)
+                            toast.style.setProperty('--kinetics-toast-depth', depth)
+                            toast.style.setProperty('--kinetics-toast-shift', `${front.offsetTop - toast.offsetTop - depth * peek}px`)
+                            toast.toggleAttribute('data-kinetics-toast-front', depth === 0)
+                            toast.toggleAttribute('data-kinetics-toast-buried', depth > 2)
+                        })
+                    }
+
+                    const watch = () => {
+                        const deck = document.querySelector('.fi-no.fi-vertical-align-end')
+
+                        if (! deck || deck.kineticsObserver) {
+                            return
                         }
 
-                        watch()
-                        document.addEventListener('DOMContentLoaded', watch)
-                        document.addEventListener('livewire:navigated', watch)
-                    })()
-                </script>
-                HTML));
+                        deck.kineticsObserver = new MutationObserver(() => requestAnimationFrame(() => stack(deck)))
+                        // Toasts are added hidden and shown by a class change, so
+                        // watch classes as well as additions and removals.
+                        deck.kineticsObserver.observe(deck, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] })
+                        stack(deck)
+                    }
+
+                    watch()
+                    document.addEventListener('DOMContentLoaded', watch)
+                    document.addEventListener('livewire:navigated', watch)
+                })()
+                JS));
 
         if ($this->hasAppearancePage) {
             $panel
                 ->pages([Appearance::class])
                 ->renderHook(PanelsRenderHook::HEAD_END, fn (): HtmlString => $this->appearance()->css());
         }
+    }
+
+    protected static function scriptTag(string $script): HtmlString
+    {
+        $nonce = Vite::cspNonce();
+        $attr = filled($nonce) ? ' nonce="'.e($nonce).'"' : '';
+
+        return new HtmlString("<script{$attr}>\n{$script}\n</script>");
     }
 
     /**

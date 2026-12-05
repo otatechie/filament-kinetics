@@ -12,6 +12,7 @@ use Filament\Support\Enums\Alignment;
 use Filament\Support\Enums\VerticalAlignment;
 use Filament\Support\Enums\Width;
 use Filament\Support\Facades\FilamentIcon;
+use Illuminate\Support\Facades\Vite;
 use Otatechie\Kinetics\KineticsPlugin;
 
 it('sets up the panel layout Kinetics is designed for', function () {
@@ -145,4 +146,16 @@ it('warns about a missing theme and a wrong layer order separately', function ()
 it('ships the layer order for your theme to import first', function () {
     expect(file_get_contents(__DIR__.'/../resources/css/layers.css'))
         ->toContain('@layer theme, base, components, kinetics, utilities;');
+});
+
+it('attaches the Vite CSP nonce to its inline scripts when set', function () {
+    Vite::useCspNonce('test-nonce');
+
+    $this->get('/admin/login')
+        ->assertOk()
+        ->assertSee('<script nonce="test-nonce">', escape: false);
+
+    $this->get('/pluginless/login')
+        ->assertOk()
+        ->assertSee('<script nonce="test-nonce">', escape: false);
 });

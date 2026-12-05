@@ -9,6 +9,7 @@ use Filament\Support\Enums\VerticalAlignment;
 use Filament\Support\Enums\Width;
 use Filament\Support\Facades\FilamentColor;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Vite;
 use Livewire\Livewire;
 use Orchestra\Testbench\Factories\UserFactory;
 use Otatechie\Kinetics\Appearance\AppearanceSettings;
@@ -42,6 +43,10 @@ it('stays closed to everyone else', function () {
     signInAs('someone@example.com');
 
     Livewire::test(Appearance::class)->assertForbidden();
+});
+
+it('denies access when no user is signed in', function () {
+    expect(KineticsPlugin::get()->canManageAppearance())->toBeFalse();
 });
 
 it('shows how the panel is set up until something is saved', function () {
@@ -143,6 +148,25 @@ it('boots before the migration has run', function () {
 
     expect($panel->hasTopbar())->toBeFalse()
         ->and(AppearanceSettings::isInstalled())->toBeFalse();
+});
+
+it('ignores save before the migration has run', function () {
+    Schema::drop(AppearanceSettings::TABLE);
+    signInAs('owner@example.com');
+
+    Livewire::test(Appearance::class)
+        ->call('save')
+        ->assertOk();
+});
+
+it('attaches the Vite CSP nonce to its style tag when set', function () {
+    Vite::useCspNonce('test-nonce');
+
+    $settings = KineticsPlugin::get()->appearance();
+    $settings->save(['radius' => 'round']);
+
+    expect((string) $settings->css())
+        ->toContain('<style id="kinetics-appearance" nonce="test-nonce">');
 });
 
 it('escapes "As set in code" once on toggle buttons', function () {

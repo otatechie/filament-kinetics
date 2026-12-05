@@ -13,6 +13,7 @@ use Filament\Support\Enums\Width;
 use Filament\Support\Facades\FilamentColor;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Vite;
 use Illuminate\Support\HtmlString;
 use Throwable;
 
@@ -230,7 +231,10 @@ class AppearanceSettings
             return new HtmlString('');
         }
 
-        return new HtmlString('<style id="kinetics-appearance">'.implode("\n", $rules).'</style>');
+        $nonce = Vite::cspNonce();
+        $attr = filled($nonce) ? ' nonce="'.e($nonce).'"' : '';
+
+        return new HtmlString('<style id="kinetics-appearance"'.$attr.'>'.implode("\n", $rules).'</style>');
     }
 
     /**

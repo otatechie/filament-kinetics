@@ -18,6 +18,7 @@ use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
+use Livewire\Attributes\Locked;
 use Otatechie\Kinetics\Appearance\AppearanceSettings;
 use Otatechie\Kinetics\KineticsPlugin;
 use UnitEnum;
@@ -42,6 +43,7 @@ class Appearance extends Page
      *
      * @var array<string>
      */
+    #[Locked]
     public array $setInCode = [];
 
     /**
@@ -50,6 +52,7 @@ class Appearance extends Page
      *
      * @var array<string, mixed>
      */
+    #[Locked]
     public array $shown = [];
 
     public static function canAccess(): bool
@@ -214,6 +217,10 @@ class Appearance extends Page
                                     ->modalDescription(__('kinetics::appearance.actions.reset_description'))
                                     ->modalSubmitActionLabel(__('kinetics::appearance.actions.reset_confirm'))
                                     ->action(function (): void {
+                                        if (! AppearanceSettings::isInstalled()) {
+                                            return;
+                                        }
+
                                         $this->settings()->reset();
                                         $this->saved(__('kinetics::appearance.notifications_sent.reset'));
                                     }),
@@ -227,6 +234,10 @@ class Appearance extends Page
 
     public function save(): void
     {
+        if (! AppearanceSettings::isInstalled()) {
+            return;
+        }
+
         $changed = array_filter(
             $this->form->getState(),
             fn (mixed $value, string $key): bool => ! array_key_exists($key, $this->shown) || $this->shown[$key] !== $value,
