@@ -4,6 +4,32 @@ All notable changes to Kinetics are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/).
 
+## 1.8.0 - 2026-12-05
+
+### Added
+- Kinetics' inline scripts, and the Appearance page's style tag, carry the
+  app's Vite CSP nonce when it sets one (`Vite::useCspNonce()`), so they run
+  under a strict Content Security Policy.
+
+### Changed
+- Table headings are in the muted colour, a step quieter than the data, so
+  they read apart from the first row without a line under the header. The
+  sorted column's heading and arrow are in the full text colour, and so is a
+  sortable heading when pointed at or focused.
+- Row actions in tables aren't underlined at rest: the icon and their own
+  column say they're actions, and a line on every row repeated down the
+  table. The underline comes with their colour when pointed at or focused.
+
+### Fixed
+- On the Appearance page, "As set in code" was escaped twice in toggle
+  buttons, so a translation with an apostrophe showed `&#039;`.
+- With no one signed in, the Appearance page is closed and `authorize` isn't
+  called, so a rule written `fn (User $user)` is never given null.
+- The Appearance page keeps what it was set up with on the server: a browser
+  can't change it between requests.
+- Saving or resetting the Appearance page before its migration has run does
+  nothing, instead of failing on the missing table.
+
 ## 1.7.0 - 2026-10-26
 
 ### Added
