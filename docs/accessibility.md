@@ -14,8 +14,8 @@ a difference.
   | Teal | 3.74:1 | 5.47:1 |
   | Orange | 3.56:1 | 5.18:1 |
 
-- **Muted text** (descriptions, times, read notifications, "Clear") still
-  passes 4.5:1, measured with the default `gray` palette:
+- **Muted text** (descriptions, times, read notifications, table headings,
+  "Clear") still passes 4.5:1, measured with the default `gray` palette:
 
   | Muted text on | Light | Dark |
   |---|---|---|

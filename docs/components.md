@@ -28,7 +28,7 @@ How Kinetics styles each part of Filament. Sizes are at the default text size.
 | Outlined (`->outlined()`) | A 1px border in the button's colour, and a faint tint on hover |
 | Disabled | Grey and flat whatever the colour, with a not-allowed cursor |
 | In a dropdown | A text link in the primary colour |
-| Text links | Underlined 4px below the text: a faint 1px line at rest, and full colour at 2px when pointed at or focused |
+| Text links | Underlined 4px below the text: a faint 1px line at rest, and full colour at 2px when pointed at or focused. Row actions in tables are underlined only when pointed at or focused |
 | Sizes | xs 32px, sm 36px, md 40px, lg 44px, xl 48px. In the page header, md is 32px |
 
 Every button scales to 0.97 while pressed.
@@ -56,15 +56,15 @@ Every button scales to 0.97 while pressed.
 | Part | Style |
 |---|---|
 | Container | No card, background or lines |
-| Header row | Plain, medium-weight headings |
+| Header row | Medium-weight headings in the muted colour, a step quieter than the data. The sorted column's heading is in the full text colour |
 | Rows | 10px above and below the content. Hover gives a rounded tint |
 | Edges | Headings, cells, toolbar and pagination share one 12px edge |
 | References and codes | The interface font with even-width figures, muted |
 | Icon columns | 18px |
-| Sort arrows | 14px, muted |
+| Sort arrows | 14px, muted. The sorted column's is in the full text colour |
 | Toolbar | A 36px search box. The filter count only shows while filters are on |
 | Wide tables | A soft shadow on each side that has more to scroll to, since macOS hides scrollbars. It disappears when you reach that end |
-| Row actions | Muted text and icon on every row, so the row's data is what reads. Each takes its own colour when pointed at or focused: the primary colour for Edit, red for Delete. On phones, just the icon, with the word kept for screen readers |
+| Row actions | Muted text and icon on every row, with no underline, so the row's data is what reads. Each takes its own colour and an underline when pointed at or focused: the primary colour for Edit, red for Delete. On phones, just the icon, with the word kept for screen readers |
 | Filters | "Reset" is muted until pointed at, not red: resetting filters loses nothing |
 | Pagination | The count on the left, small and muted. On the right, a borderless per-page select and page numbers as quiet buttons, with the current page in the primary colour |
 

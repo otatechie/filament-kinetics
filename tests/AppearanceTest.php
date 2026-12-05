@@ -144,3 +144,17 @@ it('boots before the migration has run', function () {
     expect($panel->hasTopbar())->toBeFalse()
         ->and(AppearanceSettings::isInstalled())->toBeFalse();
 });
+
+it('escapes "As set in code" once on toggle buttons', function () {
+    // Load the group first: added lines alone would stand in for the whole file.
+    app('translator')->load('kinetics', 'appearance', 'en');
+    app('translator')->addLines(['appearance.set_in_code' => "Panel's code"], 'en', 'kinetics');
+
+    // Red isn't one of the page's tones, so the tone is set in code.
+    FilamentColor::register(['gray' => Color::Red]);
+    signInAs('owner@example.com');
+
+    Livewire::test(Appearance::class)
+        ->assertSeeHtml('Panel&#039;s code')
+        ->assertDontSeeHtml('&amp;#039;');
+});

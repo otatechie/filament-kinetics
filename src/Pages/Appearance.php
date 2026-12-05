@@ -268,7 +268,12 @@ class Appearance extends Page
     protected function choice(Select|ToggleButtons $field, array $options): Select|ToggleButtons
     {
         if (in_array($field->getName(), $this->setInCode, true)) {
-            $options[AppearanceSettings::CUSTOM] = e(__('kinetics::appearance.set_in_code'));
+            $label = __('kinetics::appearance.set_in_code');
+
+            // The colour select shows its options as HTML, so the label is
+            // escaped for it. Toggle buttons escape their labels themselves:
+            // escaping here too would show an apostrophe as &#039;.
+            $options[AppearanceSettings::CUSTOM] = $field instanceof Select ? e($label) : $label;
         }
 
         if ($field instanceof ToggleButtons) {

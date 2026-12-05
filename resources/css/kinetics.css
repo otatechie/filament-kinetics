@@ -569,6 +569,8 @@
         --kinetics-table-surface: var(--kinetics-card);
     }
 
+    /* Headings are muted, a step quieter than the data, so with no line
+       under the header row the labels still read apart from the first row. */
     .fi-ta-header-cell,
     .fi-ta-header-cell-sort-btn {
         height: 2.5rem;
@@ -576,7 +578,7 @@
         font-size: 0.875rem;
         font-weight: 500;
         white-space: nowrap;
-        color: var(--kinetics-foreground);
+        color: var(--kinetics-muted-foreground);
     }
 
     /* Row hover: a tint on the cells, rounded at the row's ends, hugging the
@@ -645,7 +647,15 @@
     .fi-ta-header-cell-sort-btn .fi-icon {
         width: 0.875rem;
         height: 0.875rem;
-        color: var(--kinetics-muted-foreground);
+        color: inherit;
+    }
+
+    /* The sorted column's heading and arrow are in the full text colour, so
+       the sort reads at a glance, and so is a sortable heading when pointed
+       at or focused. */
+    .fi-ta-header-cell-sorted .fi-ta-header-cell-sort-btn,
+    .fi-ta-header-cell-sort-btn:not(.fi-disabled):is(:hover, :focus-visible) {
+        color: var(--kinetics-foreground);
     }
 
     /* Compact rows: 10px above and below cell content instead of Filament's 16px,
@@ -1091,9 +1101,13 @@
     /* Actions on each table row are quiet, so the row's data is what reads,
        and they take their own colour when pointed at or focused: the primary
        colour for Edit, red for Delete. Filament colours them differently from
-       page to page, and a red Delete on every row pulls the eye. */
+       page to page, and a red Delete on every row pulls the eye. They're not
+       underlined at rest, unlike other text links: the icon and their own
+       column say they're actions, and a line on every row would repeat down
+       the table. The underline comes with the colour. */
     .fi-ta-actions .fi-link {
         color: var(--kinetics-muted-foreground);
+        text-decoration-line: none;
 
         & > .fi-icon {
             color: inherit;
@@ -1102,6 +1116,10 @@
         &:hover,
         &:focus-visible {
             color: var(--kinetics-foreground);
+        }
+
+        &:not(.fi-disabled):not([disabled]):is(:hover, :focus-visible) {
+            text-decoration-line: underline;
         }
 
         &.fi-color:hover,
