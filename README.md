@@ -51,7 +51,7 @@ colours from your panel and stays out of the way of your own Tailwind classes.
 | Filament | Laravel | PHP |
 |---|---|---|
 | 5.8.3 or later | 12, 13 | 8.3, 8.4, 8.5 |
-| 4.13.3 or later | 12 | 8.3, 8.4 |
+| 4.13.3 or later | 12, 13 | 8.3, 8.4 |
 
 Your panel also needs a
 [custom theme](https://filamentphp.com/docs/5.x/styling/overview#creating-a-custom-theme)
